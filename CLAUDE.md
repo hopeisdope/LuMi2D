@@ -56,11 +56,17 @@ service worker (offline mode) works. Dependabot (`.github/dependabot.yml`) opens
   play, and a timing-based jump game isn't meaningfully playable with a screen reader. Keyboard jump (Space/Enter/↑/W)
   exists. Revisit only if the audience changes.
 - Every text, button and instruction gets an icon or picture (`src/render/icons.ts`) for children who can't read yet.
-- Storage: only two `localStorage` keys — `lumi2d.settings.v1` for settings (toggles, car, world) via
+- Storage: only three `localStorage` keys — `lumi2d.settings.v1` for settings (toggles, car, world) via
   `src/settings/Settings.ts`, and `lumi2d.progress.v1` for the ride book (counters + stickers) via
   `src/settings/Progress.ts`. Always validate every field on load and fall back to defaults. Never store anything
   personal or sensitive. A ride is written to the book in increments (`RideLedger`), so recording on app hide and
-  again at the end never counts anything twice.
+  again at the end never counts anything twice. The third key, `lumi2d.playstats.v1`, buffers the play statistics below.
+- Play statistics for the parent (`src/stats/PlayStats.ts`, same module as in DozenDoolhof, Kleurenbus and RekenWereld):
+  active play time per world, sessions and the counters `rit`/`geparkeerd`, sent as one `sendBeacon` to the parent's own
+  Home Assistant (Nabu Casa webhook) when the app is hidden. Only on `hopeisdope.github.io`, never under
+  `navigator.webdriver`, no names or IDs (device = screen size rounded to 10 px). The webhook URL is public by necessity
+  (accepted risk: HA validates and clamps; rotate the webhook and replace the URL in all games on abuse). This is the only
+  network request besides the game's own files. In HA: dashboard "Kinderspellen".
 - Sound is synthesized with Web Audio in `src/audio/Sound.ts` (no audio files); it unlocks on the first tap.
 - Sprites (cars, wheels, friends, and the garage, bounce pad, egg, cotton candy, ducks and sheep) are generated artwork: raw PNGs go in `art-incoming/` (git-ignored, not committed),
   `python3 scripts/process-sprites.py` (Pillow) trims/resizes them into `public/sprites/` and writes
