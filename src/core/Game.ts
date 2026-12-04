@@ -3,6 +3,7 @@ import { RIDE } from '../config';
 import type { InputManager } from '../input/InputManager';
 import type { Renderer } from '../render/Renderer';
 import type { Screen } from '../render/Screen';
+import { NO_PLAY_STATS, type PlayStatsApi } from '../stats/PlayStats';
 import { loadProgress, newLedger, recordRide, saveProgress } from '../settings/Progress';
 import { CAR_IDS, loadSettings, saveSettings, THEME_IDS } from '../settings/Settings';
 import type { GameState, InputAction, RideSummary, Settings, Vec2, WorldState } from '../types';
@@ -48,6 +49,8 @@ export class Game {
     private readonly renderer: Renderer,
     private readonly sound: Sound,
     onError: (error: unknown) => void,
+    /** Speelstatistiek voor de ouder (wereld per rit, ritten); standaard doet hij niets. */
+    private readonly stats: PlayStatsApi = NO_PLAY_STATS,
   ) {
     this.applySettings();
     this.loop = new GameLoop(this.update, this.render, onError);
@@ -78,6 +81,7 @@ export class Game {
     resetWorld(this.world);
     this.input.clear();
     this.state = 'choose';
+    this.stats.setPart('kiezen');
   }
 
   /** Start de ronde met de gekozen auto en wereld; daarna liggen die vast tot de volgende ronde. */
@@ -87,6 +91,8 @@ export class Game {
     Object.assign(this.ledger, newLedger());
     this.input.clear();
     this.state = 'playing';
+    this.stats.setPart(this.world.theme);
+    this.stats.count('rit');
   }
 
   /** Na het parkeren: rit in het boekje en het overzicht tonen. */
@@ -99,6 +105,7 @@ export class Game {
     Object.assign(this.summary.mission, this.world.mission);
     this.summary.shownAt = this.ambientTime;
     this.state = 'finished';
+    this.stats.count('geparkeerd');
   }
 
   /** Schrijft de lopende rit (tot nu toe) in het rittenboekje en bewaart het. */
@@ -112,6 +119,7 @@ export class Game {
   backToStart(): void {
     if (this.state !== 'choose') return;
     this.state = 'ready';
+    this.stats.setPart('start');
   }
 
   pause(): void {
@@ -146,11 +154,13 @@ export class Game {
   openBook(): void {
     if (this.state !== 'ready') return;
     this.state = 'book';
+    this.stats.setPart('boekje');
   }
 
   closeBook(): void {
     if (this.state !== 'book') return;
     this.state = 'ready';
+    this.stats.setPart('start');
   }
 
   /** Zet de instellingen door naar wereld en geluid. */
@@ -182,11 +192,13 @@ export class Game {
   openSettings(): void {
     if (this.state !== 'ready') return;
     this.state = 'settings';
+    this.stats.setPart('instellingen');
   }
 
   closeSettings(): void {
     if (this.state !== 'settings') return;
     this.state = 'ready';
+    this.stats.setPart('start');
   }
 
   togglePause(): void {

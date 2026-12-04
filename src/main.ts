@@ -4,6 +4,7 @@ import { Game } from './core/Game';
 import { InputManager } from './input/InputManager';
 import { Renderer } from './render/Renderer';
 import { Screen } from './render/Screen';
+import { startPlayStats } from './stats/PlayStats';
 
 function showFatalError(error: unknown): void {
   console.error(error);
@@ -23,7 +24,9 @@ function bootstrap(): void {
   const input = new InputManager(canvas);
   const renderer = new Renderer(screen);
   const sound = new Sound();
-  const game = new Game(screen, input, renderer, sound, showFatalError);
+  // Speelstatistiek voor de ouder; doet niets buiten de live site.
+  const stats = startPlayStats('lumi2d', 'lumi2d.playstats.v1');
+  const game = new Game(screen, input, renderer, sound, showFatalError, stats);
 
   sound.attach();
   input.attach();

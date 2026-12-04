@@ -114,6 +114,9 @@ gereden afstand, regenboogritten, gelukte opdrachten en bezochte werelden. Stick
 10 sterren in één rit, 100 sterren totaal, eerste regenboog, 10 regenbogen, 50 km gereden (spel-kilometers), alle werelden
 bezocht, 5 opdrachten gelukt.
 
+Speelstatistiek: alleen op de live site gaan anonieme speeltijd per wereld en het aantal ritten naar de eigen
+Home Assistant van de ouder (geen naam of ID). Lokaal en in tests gaat er niets het apparaat uit.
+
 ### Instellingen (tandwiel op het startscherm)
 
 Pionnen & stenen aan/uit, egels aan/uit, geluid aan/uit, oneindig rijden aan/uit. Gekozen auto en wereld worden
@@ -165,6 +168,7 @@ src/
   render/*Renderer.ts     achtergrond (parallax), auto, obstakels, vriendjes, finish/garage, UI (alleen lezen)
   render/sprites.ts       plaatjes laden; getekende versie zolang een plaatje er niet is
   settings/               instellingen en rittenboekje in localStorage
+  stats/PlayStats.ts      speelstatistiek voor de ouder (speeltijd per wereld, ritten) naar diens Home Assistant
   audio/Sound.ts          gesynthetiseerde geluiden (Web Audio)
   themes.ts               de vier werelden (kleuren, vriendjes)
   ui/Layout.ts            knopposities en hit-tests
